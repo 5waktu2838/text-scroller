@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Text Scroller Pro</title>
+    <style>
+        :root {
+            --bg-ui: #F0F4F8;
+            --bg-card: #FFFFFF;
+            --text-main: #1E293B;
+            --border: #CBD5E1;
+            --accent: #2563EB;
+        }
+
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+        body { 
+            font-family: '-apple-system', BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; 
+            background-color: var(--bg-ui);
+            color: var(--text-main);
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            overflow: hidden;
+        }
+
+        /* Container UI Utama */
+        .mobile-container {
+            width: 100%;
+            max-width: 500px;
+            min-height: 100vh;
+            background-color: var(--bg-card);
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+            transition: all 0.3s ease;
+        }
+
+        header { text-align: center; margin-bottom: 5px; }
+        header h1 { font-size: 22px; font-weight: 800; margin: 0 0 4px 0; color: #1E3A8A; }
+        header p { color: #64748B; margin: 0; font-size: 13px; }
+
+        /* Area Preview Scroller */
+        .scroller-box {
+            width: 100%;
+            height: 150px;
+            background-color: #000000; /* Default Hitam */
+            border-radius: 12px;
+            overflow: hidden;
+            position: relative;
+            display: flex;
+            align-items: center;
+            border: 1px solid var(--border);
+        }
+
+        /* Teks Berjalan */
+        .scroller-text {
+            position: absolute;
+            white-space: nowrap;
+            font-weight: bold;
+            font-family: Arial, sans-serif;
+            padding-left: 100%; /* Mulai dari luar layar kanan */
+            display: inline-block;
+        }
+
+        /* Panel Kontrol Menu */
+        .control-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            background: #F8FAFC;
+            padding: 15px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .input-group label { font-size: 12px; font-weight: 600; color: #1E3A8A; }
+
+        input[type="text"], select {
+            width: 100%;
+            padding: 12px;
+            font-size: 14px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            outline: none;
+            background-color: #FFF;
+        }
+
+        /* Kombinasi Baris Pilihan */
+        .control-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .slider-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .slider-group input[type="range"] {
+            flex: 1;
+            height: 6px;
+            -webkit-appearance: none;
+            background: #E2E8F0;
+            border-radius: 5px;
+            accent-color: var(--accent);
+        }
+
+        /* Tombol Fullscreen Gahar */
+        .btn-fullscreen {
+            width: 100%;
+            padding: 14px;
+            font-size: 16px;
+            font-weight: 700;
+            background-color: var(--accent);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.2);
+            margin-top: 5px;
+        }
+        .btn-fullscreen:active { transform: scale(0.98); }
+
+        /* --- MODE FULLSCREEN HORISONTAL --- */
+        /* Ketika elemen .scroller-box memasuki mode fullscreen asli */
+        .scroller-box:fullscreen {
+            width: 100vw !important;
+            height: 100vh !important;
+            border-radius: 0 !important;
+            border: none !important;
+            background-color: id; /* Mengikuti setingan script */
+        }
+
+        /* Trik Rotasi CSS jika orientasi layar tidak mau berputar otomatis di beberapa HP */
+        @media screen and (orientation: portrait) {
+            .scroller-box:fullscreen .scroller-text {
+                /* Memutar teks jika posisi HP tegak saat fullscreen */
+                /* Namun, idealnya pengguna memiringkan HP-nya */
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="mobile-container" id="main-ui">
+        <header>
+            <h1>Text Scroller Pro 🎬</h1>
+            <p>Buat tulisan berjalan untuk konser atau pesan teks</p>
+        </header>
+
+        <div class="scroller-box" id="scrollerBox">
+            <span class="scroller-text" id="scrollerText">MASUKKAN TEKS KAMU...</span>
+        </div>
+
+        <div class="control-panel">
+            <div class="input-group">
+                <label for="text-input">Isi Teks Pesan</label>
+                <input type="text" id="text-input" value="MASUKKAN TEKS KAMU..." placeholder="Ketik sesuatu di sini..." autocomplete="off">
+            </div>
+
+            <div class="control-row">
+                <div class="input-group">
+                    <label for="bg-select">Warna Background</label>
+                    <select id="bg-select">
+                        <option value="#000000">Hitam 🖤</option>
+                        <option value="#FFFFFF">Putih 🤍</option>
+                    </select>
+                </div>
+
+                <div class="input-group">
+                    <label for="color-select">Warna Teks</label>
+                    <select id="color-select">
+                        <option value="#FFFFFF">Putih 🤍</option>
+                        <option value="#000000">Hitam 🖤</option>
+                        <option value="#2563EB">Biru 💙</option>
+                        <option value="#EF4444">Merah  ❤️</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="input-group slider-group">
+                <label for="size-slider">Ukuran Teks</label>
+                <input type="range" id="size-slider" min="30" max="150" value="70">
+            </div>
+
+            <div class="input-group slider-group">
+                <label for="speed-slider">Kecepatan</label>
+                <input type="range" id="speed-slider" min="1" max="20" value="5">
+            </div>
+
+            <button class="btn-fullscreen" id="fullscreen-btn">📺 Mode Fullscreen Horisontal</button>
+        </div>
+    </div>
+
+    <script>
+        const scrollerBox = document.getElementById('scrollerBox');
+        const scrollerText = document.getElementById('scrollerText');
+        const textInput = document.getElementById('text-input');
+        const bgSelect = document.getElementById('bg-select');
+        const colorSelect = document.getElementById('color-select');
+        const sizeSlider = document.getElementById('size-slider');
+        const speedSlider = document.getElementById('speed-slider');
+        const fullscreenBtn = document.getElementById('fullscreen-btn');
+
+        // Koordinat posisi animasi teks berjalan
+        let currentX = 0;
+        let speed = parseInt(speedSlider.value);
+
+        // 1. Fungsi Animasi Berjalan Menggunakan RequestAnimationFrame (Sangat Halus)
+        function jalankanTeks() {
+            const boxWidth = scrollerBox.clientWidth;
+            const textWidth = scrollerText.offsetWidth;
+
+            currentX -= speed;
+
+            // Jika teks sudah keluar total ke sebelah kiri layar, ulangi lagi dari kanan luar
+            if (currentX < -textWidth) {
+                currentX = boxWidth;
+            }
+
+            scrollerText.style.transform = `translateX(${currentX}px)`;
+            requestAnimationFrame(jalankanTeks);
+        }
+
+        // Jalankan animasi pertama kali
+        let boxWidthAwal = scrollerBox.clientWidth;
+        currentX = boxWidthAwal;
+        jalankanTeks();
+
+        // 2. Event Listener Pengubah Atribut Real-time
+        textInput.addEventListener('input', (e) => {
+            scrollerText.innerText = e.target.value.toUpperCase() || " ";
+        });
+
+        bgSelect.addEventListener('change', (e) => {
+            scrollerBox.style.backgroundColor = e.target.value;
+        });
+
+        colorSelect.addEventListener('change', (e) => {
+            scrollerText.style.color = e.target.value;
+        });
+
+        sizeSlider.addEventListener('input', (e) => {
+            scrollerText.style.fontSize = `${e.target.value}px`;
+        });
+
+        speedSlider.addEventListener('input', (e) => {
+            speed = parseInt(e.target.value);
+        });
+
+        // Terapkan style awal bawaan input
+        scrollerText.style.fontSize = `${sizeSlider.value}px`;
+        scrollerText.style.color = colorSelect.value;
+
+        // 3. FITUR UTAMA: Fullscreen & Otomatis Miring (Horisontal)
+        fullscreenBtn.addEventListener('click', () => {
+            if (!document.fullscreenElement) {
+                // Masuk Mode Fullscreen pada kotak scroller saja
+                scrollerBox.requestFullscreen().then(() => {
+                    // Coba paksa layar HP berputar ke Horisontal (Landscape) jika didukung browser
+                    if (screen.orientation && screen.orientation.lock) {
+                        screen.orientation.lock('landscape').catch((err) => {
+                            console.log("Rotasi otomatis dikunci sistem browser, miringkan HP manual.");
+                        });
+                    }
+                }).catch(err => {
+                    alert(`Gagal Fullscreen: ${err.message}`);
+                });
+            } else {
+                document.exitFullscreen();
+            }
+        });
+
+        // Mengembalikan orientasi layar jika keluar dari mode fullscreen
+        document.addEventListener('fullscreenchange', () => {
+            if (!document.fullscreenElement) {
+                if (screen.orientation && screen.orientation.unlock) {
+                    screen.orientation.unlock();
+                }
+                // Atur ulang koordinat agar tidak ngebug saat balik ukuran awal
+                currentX = scrollerBox.clientWidth;
+            }
+        });
+    </script>
+</body>
+</html>
